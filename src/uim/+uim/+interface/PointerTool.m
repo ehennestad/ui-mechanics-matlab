@@ -18,6 +18,10 @@ classdef PointerTool < uim.interface.AxesAttached & matlab.mixin.Heterogeneous
 %                        has the fields Button (1 left, 2 middle,
 %                        3 right), HitObject, Point and
 %                        IntersectionPoint.
+%                        For a press the host forwards with the
+%                        manager's onButtonDown, event is what the host
+%                        passed: a ButtonDownFcn event has Button and
+%                        IntersectionPoint, but no HitObject or Point.
 %     onButtonMotion(obj, src, event) - Mouse motion in the figure.
 %     onButtonUp(obj, src, event)     - Mouse release in the figure.
 %   Subclasses may override activate, suspend, deactivate, onKeyPress,

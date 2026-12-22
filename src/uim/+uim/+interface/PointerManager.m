@@ -16,7 +16,8 @@ classdef PointerManager < handle
 %   and forwards them to the current tool:
 %     - A press reaches the tool only when it lands on the managed axes,
 %       or on an object inside it that has no ButtonDownFcn of its own,
-%       and the pointer is inside the axes limits.
+%       and the pointer is inside the axes limits. An object with its
+%       own ButtonDownFcn can forward its presses to onButtonDown.
 %     - Motion and release events go to the current tool. After a
 %       press they go to the tool that received it until the button is
 %       released, even if the pointer leaves the axes.
@@ -42,6 +43,7 @@ classdef PointerManager < handle
 %   PointerManager methods:
 %     initializePointers - Create tools and add them to Pointers
 %     togglePointerMode  - Turn a tool on or off by its key
+%     onButtonDown       - Forward a mouse press to the current tool
 %     onKeyPress         - Toggle a tool from a key press
 %     onKeyRelease       - Forward a key release to the current tool
 %
@@ -247,6 +249,41 @@ classdef PointerManager < handle
                 obj.PointerToolToggleListeners(end+1) = addlistener( ...
                     obj.Pointers.(thisPointerName), 'ToggledPointerTool', ...
                     @obj.onPointerToolToggled);
+            end
+        end
+
+        function onButtonDown(obj, src, event)
+        %onButtonDown Forward a mouse press to the current tool
+        %
+        %   manager.onButtonDown(src, event) passes src and event on to
+        %   the current tool's onButtonDown. The tool then also receives
+        %   the motion and release events until the button is released. A
+        %   press is ignored when no tool is current or the pointer is
+        %   outside the axes limits.
+        %
+        %   Call this from the ButtonDownFcn of an object inside the
+        %   managed axes, to let the current tool handle a press on it.
+        %   The manager leaves presses on such objects to their own
+        %   callback. It receives all other presses in the axes itself, so
+        %   forwarding one of those gives the tool the same press twice.
+        %
+        %   event is the event data of the ButtonDownFcn, or a struct. The
+        %   built-in tools read its Button field (1 left, 2 middle,
+        %   3 right).
+        %
+        %   Example:
+        %       hPatch.ButtonDownFcn = @(~, event) ...
+        %           manager.onButtonDown(hFigure, event);
+
+            if isempty(obj.CurrentPointerTool); return; end
+            if ~obj.isCursorInsideAxes(obj.Axes); return; end
+
+            obj.MouseDownPointerTool = obj.CurrentPointerTool;
+            try
+                obj.MouseDownPointerTool.onButtonDown(src, event)
+            catch ME
+                obj.MouseDownPointerTool = [];
+                rethrow(ME)
             end
         end
 
@@ -473,24 +510,6 @@ classdef PointerManager < handle
                 'IntersectionPoint', event.IntersectionPoint);
 
             obj.onButtonDown(src, eventData)
-        end
-
-        function onButtonDown(obj, src, event)
-
-            % Todo: rename onButtonDownInAxes
-
-            % Call active pointer tool
-            if obj.isCursorInsideAxes(obj.Axes)
-                if ~isempty(obj.CurrentPointerTool)
-                    obj.MouseDownPointerTool = obj.CurrentPointerTool;
-                    try
-                        obj.MouseDownPointerTool.onButtonDown(src, event)
-                    catch ME
-                        obj.MouseDownPointerTool = [];
-                        rethrow(ME)
-                    end
-                end
-            end
         end
 
         function onButtonMotion(obj, src, event)

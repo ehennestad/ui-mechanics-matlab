@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `uim.interface.PointerManager.onButtonDown(src, event)` forwards a
+  mouse press to the current tool. A host calls it from the
+  `ButtonDownFcn` of an object in the managed axes, whose presses the
+  manager leaves to that callback.
 - New `uim.geometry` package for axis-limit, range and rectangle
   arithmetic that hosts can use too: `scaleLimits`, `intersectRanges`,
   `fitRangeInside`, `isPointInsideLimits`, `fitLimitsToAspectRatio`,
@@ -406,13 +410,13 @@ sites (verified by a full-repository search, not assumption):
   (`TabBar`, a subclass, writes to it directly, so `private` was not an
   option). `relocate`, `onButtonSizeChanged`, `updateLocation`,
   `updateSize` are now `Access = protected`.
-- `uim.interface.PointerManager`: `onButtonDown`, `onButtonMotion`,
+- `uim.interface.PointerManager`: `onButtonMotion`,
   `onButtonRelease`, `isCursorInsideAxes` are now `Access = private`
   (they are only ever invoked via function handles created inside the
   class's own constructor and listeners). `updatePointerSymbol` and
   `onFigureChanged` are now `Hidden`. `togglePointerMode`,
-  `initializePointers`, `onKeyPress`, `onKeyRelease` remain public, as
-  the intended entry points for a host application.
+  `initializePointers`, `onButtonDown`, `onKeyPress`, `onKeyRelease`
+  remain public, as the intended entry points for a host application.
 
 ### Fixed
 
