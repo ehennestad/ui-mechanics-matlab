@@ -448,4 +448,4 @@ sites (verified by a full-repository search, not assumption):
   `Items` while nothing is selected selects the first item, so to switch
   to an `Items` list that lacks the current `Value`, set `Value` to `""`
   first.
-- MATLAB R2020b is the minimum supported release.
+- MATLAB R2021a is the minimum supported release.

@@ -54,10 +54,6 @@ classdef TestDependencyBoundary < matlab.unittest.TestCase
 
     methods (Static, Access = private)
         function sourceRoot = getSourceRoot()
-            arguments (Output)
-                sourceRoot (1,1) string
-            end
-
             repositoryRoot = fileparts(fileparts(mfilename("fullpath")));
             sourceRoot = string(fullfile(repositoryRoot, "src", "uim", "+uim"));
         end

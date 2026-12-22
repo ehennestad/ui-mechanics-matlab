@@ -72,8 +72,11 @@ classdef TestLayoutUtilities < matlab.unittest.TestCase
                 "This checkout already has a Contents.m in the toolbox root.");
             testCase.verifyError(@() uim.toolboxversion(), "uim:toolboxversion:ContentsNotFound");
 
-            writelines(["% UI Mechanics for MATLAB", "% Version 1.2.3 (R2020b+) 18-Oct-2026"], contentsFile);
+            contentsLines = ["% UI Mechanics for MATLAB", "% Version 1.2.3 (R2021a+) 18-Oct-2026"];
             testCase.addTeardown(@delete, contentsFile);
+            fileId = fopen(contentsFile, "w");
+            fprintf(fileId, "%s\n", contentsLines);
+            fclose(fileId);
             testCase.verifyEqual(uim.toolboxversion(), 'Version 1.2.3');
         end
 
