@@ -531,6 +531,43 @@ classdef TestPointerTools < matlab.unittest.TestCase
                 "uim:PointerManager:UnknownPointerTool");
         end
 
+        function managerForwardsAPressFromTheHostToTheCurrentTool(testCase)
+            [hFigure, hAxes] = createImageAxes(testCase);
+            manager = uim.interface.PointerManager(hFigure, hAxes, {"pan", "zoomIn"});
+            testCase.addTeardown(@deleteValid, manager);
+            pan = manager.Pointers.pan;
+            hFigure.CurrentPoint = [200, 200];
+
+            % A patch with its own ButtonDownFcn handles its own presses
+            hPatch = patch(hAxes, [40, 60, 60, 40], [40, 40, 60, 60], "r");
+            hPatch.ButtonDownFcn = @(~, event) manager.onButtonDown(hFigure, event);
+            press = struct("Button", 1);
+
+            hPatch.ButtonDownFcn(hPatch, press)
+            testCase.verifyFalse(pan.IsButtonDown, "Without a current tool a press is ignored.");
+
+            manager.togglePointerMode("pan")
+            hPatch.ButtonDownFcn(hPatch, press)
+            testCase.verifyTrue(pan.IsButtonDown, "The current tool receives the press.");
+
+            % The tool that got the press keeps the mouse until the release
+            manager.togglePointerMode("zoomIn")
+            notify(hFigure, "WindowMouseRelease")
+            testCase.verifyFalse(pan.IsButtonDown, "The release goes to the tool that got the press.");
+        end
+
+        function managerIgnoresAForwardedPressOutsideTheAxesLimits(testCase)
+            [hFigure, hAxes] = createImageAxes(testCase);
+            manager = uim.interface.PointerManager(hFigure, hAxes, {"pan"});
+            testCase.addTeardown(@deleteValid, manager);
+            manager.togglePointerMode("pan")
+
+            hFigure.CurrentPoint = [10, 10];
+            manager.onButtonDown(hFigure, struct("Button", 1))
+
+            testCase.verifyFalse(manager.Pointers.pan.IsButtonDown);
+        end
+
         function managerDefaultToolIsRestoredAfterDefaultModeToggle(testCase)
             [hFigure, hAxes] = createImageAxes(testCase);
             manager = uim.interface.PointerManager(hFigure, hAxes, {"dataCursor", "zoomIn"});
