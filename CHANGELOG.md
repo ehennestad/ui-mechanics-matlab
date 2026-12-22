@@ -32,6 +32,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- `uim.graphics.TiledImageAxes`: the methods `tileCallbackFcn` and
+  `tilePlotButtonDownFcn` are now `setTileCallback` and
+  `setTilePlotCallback`, with the same arguments and no aliases.
+  `tileCallbackFcn` differed only in case from the property
+  `TileCallbackFcn`, which is unchanged.
 - Every class in `uim.style` now has help text saying what it looks like
   and when to reach for it.
 - Renamed style classes whose numeric suffixes said nothing about what they
