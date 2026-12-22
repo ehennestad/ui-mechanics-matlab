@@ -29,7 +29,7 @@ classdef TiledImageAxes < uim.Handle
 %   does a change of TileUnits or of the original image size that changes
 %   the axes scale. Rebuilding clears tile images and plots and gives the
 %   outlines their default color back. Click callbacks set with
-%   tileCallbackFcn are kept.
+%   setTileCallback are kept.
 %
 %   Deleting the object deletes its axes.
 %
@@ -42,7 +42,8 @@ classdef TiledImageAxes < uim.Handle
 %     resetAxes               - Clear all tiles
 %     selectTile              - Select a tile, as a click on it does
 %     setTileOutlineColor     - Color the outline of a tile
-%     tileCallbackFcn         - Replace the click callback of a tile
+%     setTileCallback         - Replace the click callback of a tile
+%     setTilePlotCallback     - Set the click callback of a tile's plot
 %     hittest                 - Tile number at a point
 %     getTileCenterAxesCoords - Axes coordinate of a tile's centre
 %
@@ -127,7 +128,7 @@ properties (Access = private, Hidden)
 
     AxesPositionChangedListener
 
-    % Click callbacks set with tileCallbackFcn, by tile number. An empty
+    % Click callbacks set with setTileCallback, by tile number. An empty
     % cell means the default callback, selectTile.
     TileOutlineCallbacks = {}
 
@@ -364,7 +365,7 @@ methods (Access = private) % Methods for setting up gui
     %   data for all the plotted tiles, as well as boxes around each tiles
     %   and handles for adding lines or text to the interior of each tile.
     %   Outline click callbacks are reset to selectTile, except those set
-    %   with tileCallbackFcn.
+    %   with setTileCallback.
 
         if isempty(obj.Axes_); return; end % Skip during initialization
 
@@ -946,21 +947,20 @@ methods
         set(obj.TilePlot(tileNum), 'LineWidth', lineWidth')
     end
 
-    % TODO: Rename these methods to setCallbacks
-    function tileCallbackFcn(obj, funHandle, tileNum)
-    %tileCallbackFcn Replace the click callback of a tile outline
+    function setTileCallback(obj, funHandle, tileNum)
+    %setTileCallback Replace the click callback of a tile outline
     %
-    %   obj.tileCallbackFcn(funHandle, tileNum) sets the ButtonDownFcn of
+    %   obj.setTileCallback(funHandle, tileNum) sets the ButtonDownFcn of
     %   the outline of tile tileNum, replacing the default selectTile.
     %   The callback is kept when the tiles are rebuilt.
         obj.TileOutline(tileNum).ButtonDownFcn = funHandle;
         obj.TileOutlineCallbacks{tileNum} = funHandle;
     end
 
-    function tilePlotButtonDownFcn(obj, funHandle, tileNum)
-    %tilePlotButtonDownFcn Set the click callback of a tile plot
+    function setTilePlotCallback(obj, funHandle, tileNum)
+    %setTilePlotCallback Set the click callback of a tile plot
     %
-    %   obj.tilePlotButtonDownFcn(funHandle, tileNum) sets the
+    %   obj.setTilePlotCallback(funHandle, tileNum) sets the
     %   ButtonDownFcn of the patch of tile tileNum.
         obj.TilePlot(tileNum).ButtonDownFcn = funHandle;
     end

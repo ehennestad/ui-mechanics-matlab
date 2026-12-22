@@ -246,16 +246,30 @@ classdef TestTileLayout < matlab.unittest.TestCase
         function tileCallbacksSurviveAGridRebuild(testCase)
             [hFigure, tiledAxes] = createTiledAxes(testCase, [2, 2], [8, 8]);
             callback = @(~, ~) setappdata(hFigure, "Clicked", true);
-            tiledAxes.tileCallbackFcn(callback, 2)
+            tiledAxes.setTileCallback(callback, 2)
 
             tiledAxes.GridSize = [2, 3];
 
             hOutline = findobj(tiledAxes.Axes, "Type", "patch", "Tag", "2");
             testCase.verifyEqual(hOutline.ButtonDownFcn, callback, ...
-                "A callback set with tileCallbackFcn is kept.");
+                "A callback set with setTileCallback is kept.");
             hOther = findobj(tiledAxes.Axes, "Type", "patch", "Tag", "3");
             testCase.verifyClass(hOther.ButtonDownFcn, "cell", ...
                 "Other tiles keep the default selectTile callback.");
+        end
+
+        function tilePlotCallbackIsSeparateFromTheTileCallback(testCase)
+            [hFigure, tiledAxes] = createTiledAxes(testCase, [2, 2], [8, 8]);
+            callback = @(~, ~) setappdata(hFigure, "Clicked", true);
+
+            tiledAxes.setTilePlotCallback(callback, 2)
+
+            hPatches = findobj(tiledAxes.Axes, "Type", "patch");
+            hasCallback = arrayfun(@(h) isequal(h.ButtonDownFcn, callback), hPatches);
+            testCase.verifyEqual(nnz(hasCallback), 1, "Only the plot of tile 2 gets the callback.");
+            hOutline = findobj(tiledAxes.Axes, "Type", "patch", "Tag", "2");
+            testCase.verifyClass(hOutline.ButtonDownFcn, "cell", ...
+                "The outline keeps the default selectTile callback.");
         end
 
         function spacingSetsTheGapInPixels(testCase)
