@@ -87,6 +87,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   from zero and the range bar offset it from 1, so the handles sat one
   step right of the bar, and with `Minimum` above 1 both were shifted.
   Both now offset from `Minimum`.
+- `uim.widget.Waitbar`: in an axes with automatic limits, the completed
+  part and the whole bar could be drawn to different scales when the
+  limits changed during a redraw. Both now use the same limits.
 
 ### Changed — Pointer-tool arithmetic is extracted into pure functions
 

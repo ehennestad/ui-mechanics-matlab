@@ -114,8 +114,7 @@ classdef Waitbar < uim.mixin.NameValueAssignable
 
         function drawWaitbar(obj)
 
-            [Xa, Ya] = obj.getBarCoordinates('completed');
-            [Xb, Yb] = obj.getBarCoordinates('remaining');
+            [Xa, Ya, Xb, Yb] = obj.getBarCoordinates();
 
             if isempty(obj.BarCompleted)
 
@@ -143,23 +142,28 @@ classdef Waitbar < uim.mixin.NameValueAssignable
             end
         end
 
-        function [X, Y] = getBarCoordinates(obj, barName)
+        function [xCompleted, yCompleted, xRemaining, yRemaining] = getBarCoordinates(obj)
+        %getBarCoordinates Get the end points of both bars in data units
 
             x0 = obj.Position(1) + obj.Margins;
             y0 = obj.Position(2) + obj.BarWidthCompleted/2;
 
-            length = obj.Position(3) - obj.Margins*2;
+            barLength = obj.Position(3) - obj.Margins*2;
 
-            switch barName
-                case 'remaining'
-                    X = x0 + [0; length];
-                    Y = y0 - obj.BarWidthCompleted/2 .* [1; 1];
-                case 'completed'
-                    X = x0 + [0; length*obj.Status];
-                    Y = y0 - obj.BarWidthRemaining/2 .* [1; 1];
-            end
+            completedPixels = [x0 + [0; barLength*obj.Status], ...
+                y0 - obj.BarWidthRemaining/2 .* [1; 1]];
+            remainingPixels = [x0 + [0; barLength], ...
+                y0 - obj.BarWidthCompleted/2 .* [1; 1]];
 
-            [X, Y] = uim.utility.px2du(obj.Axes, [X, Y]);
+            % Convert both bars in one call. Automatic axes limits can be
+            % updated between two calls, which would give the bars
+            % different scales.
+            [X, Y] = uim.utility.px2du(obj.Axes, [completedPixels; remainingPixels]);
+
+            xCompleted = X(1:2);
+            yCompleted = Y(1:2);
+            xRemaining = X(3:4);
+            yRemaining = Y(3:4);
         end
     end
 
