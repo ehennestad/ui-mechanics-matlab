@@ -50,3 +50,18 @@ jobs:
 
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  # The job above runs the latest release. This one runs the oldest supported
+  # release, which is MinimumMatlabRelease in tools/MLToolboxInfo.json. It uses
+  # the matrix job because that job saves its reports under a name that contains
+  # the release, and does not write badges.
+  test-minimum-release:
+    name: Test code on the minimum release
+    uses: ehennestad/matbox-actions/.github/workflows/run-test-matrix-job.yml@v1
+    with:
+      source_directory: src
+      tools_directory: tools
+      matrix_json: '{"MATLABVersion": ["R2021a"]}'
+      needs_virtual_display: true
+      matlab_products: >
+        Image_Processing_Toolbox

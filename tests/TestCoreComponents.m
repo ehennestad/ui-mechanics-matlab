@@ -864,6 +864,24 @@ classdef TestCoreComponents < matlab.unittest.TestCase
             testCase.verifyEqual(barLengths(1)/barLengths(2), 1, "RelTol", 0.05);
         end
 
+        function waitbarBarsShareOneScaleWhenLimitsChange(testCase)
+            % A listener halves XLim each time YLim is read, in place of a
+            % layout update that changes automatic limits during a redraw
+            hFigure = figure("Visible", "off");
+            testCase.addTeardown(@deleteValid, hFigure);
+            hAxes = axes(hFigure, "XLim", [0, 1], "YLim", [0, 1]);
+            waitbar = uim.widget.Waitbar(hAxes, "Position", [1, 1, 200, 10]);
+            testCase.addTeardown(@deleteValid, waitbar);
+
+            limitListener = event.proplistener(hAxes, findprop(hAxes, "YLim"), "PostGet", ...
+                @(~, ~) set(hAxes, "XLim", hAxes.XLim/2));
+            testCase.addTeardown(@delete, limitListener);
+            waitbar.Status = 1;
+
+            barLines = findall(hAxes, "Type", "line");
+            testCase.verifyEqual(barLines(1).XData, barLines(2).XData, "RelTol", 1e-9);
+        end
+
         function waitbarFollowsAVerticalPositionChange(testCase)
             hFigure = figure("Visible", "off");
             testCase.addTeardown(@deleteValid, hFigure);
